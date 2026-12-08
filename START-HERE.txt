@@ -1,0 +1,25 @@
+MEDISLOT | SET B | 24dcs014 | BATCH A
+
+Try the app on a computer
+
+1. Extract this ZIP. Open a terminal in the MediSlot folder.
+2. With Node.js 22.12 or newer installed, run these two commands:
+
+   npm ci
+   npm run demo
+
+3. Open http://127.0.0.1:4000 in your browser. Keep the terminal open.
+4. Log in as patient@example.test. Use the password printed in the terminal.
+5. Click Book a visit. Pick Dr. Mira Shah, a future date and a time.
+   Pick Video. The fee changes from 500 rupees to 400 rupees.
+6. Book the same slot again to see the error. Then open My appointments.
+   Try both filters and cancel the visit.
+7. Log out. Log in as doctor@example.test with the same password to see
+   the Doctor panel. Use the Postman collection to test status updates.
+
+The first run needs internet to install packages and download MongoDB.
+The demo uses a temporary database. Press Ctrl+C in the terminal to stop.
+
+24dcs014_SetB_Report.pdf has the test evidence.
+README.md has the normal setup steps and test notes.
+SetB.html is the original question paper.
