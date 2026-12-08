@@ -28,7 +28,13 @@ async function seed() {
     await User.updateOne({ email: person.email }, { $setOnInsert: { ...person, password } },
       { upsert: true, runValidators: true });
   }
-  console.log('Added three demo doctors and two demo logins if missing.');
+  // Link the demo doctor User account to the first Doctor record (Dr. Mira Shah)
+  const demoDocUser = await User.findOne({ email: 'doctor@example.test' });
+  const demoDoctor = await Doctor.findOne({ name: 'Dr. Mira Shah' });
+  if (demoDocUser && demoDoctor && !demoDoctor.userId) {
+    await Doctor.updateOne({ _id: demoDoctor._id }, { $set: { userId: demoDocUser._id } });
+  }
+  console.log('Added three demo doctors and two demo logins if missing. Linked demo doctor account to Dr. Mira Shah.');
 }
 
 seed().catch(error => {

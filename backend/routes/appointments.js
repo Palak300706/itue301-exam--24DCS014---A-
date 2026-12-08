@@ -45,6 +45,16 @@ router.get('/my', authorize('patient'), async (req, res) => {
   res.json({ success: true, appointments });
 });
 
+router.get('/doctor', authorize('doctor'), async (req, res) => {
+  const doctor = await Doctor.findOne({ userId: req.user.id });
+  if (!doctor) {
+    return res.status(404).json({ success: false, message: 'No doctor profile is linked to your account. Ask an admin to link your account.' });
+  }
+  const appointments = await Appointment.find({ doctorId: doctor._id }).sort({ date: 1, timeSlot: 1 })
+    .populate('patientId', 'name phone email');
+  res.json({ success: true, doctor, appointments });
+});
+
 router.patch('/:id/cancel', async (req, res) => {
   const existing = await Appointment.findById(req.params.id);
   if (!existing) return res.status(404).json({ success: false, message: 'Booking not found.' });
@@ -61,6 +71,13 @@ router.patch('/:id/cancel', async (req, res) => {
 router.patch('/:id/status', authorize('doctor'), async (req, res) => {
   const existing = await Appointment.findById(req.params.id);
   if (!existing) return res.status(404).json({ success: false, message: 'Booking not found.' });
+
+  // Verify the appointment belongs to the requesting doctor's linked Doctor record
+  const doctor = await Doctor.findOne({ userId: req.user.id });
+  if (!doctor || String(existing.doctorId) !== String(doctor._id)) {
+    return res.status(403).json({ success: false, message: 'This appointment belongs to another doctor.' });
+  }
+
   const current = activeStatuses.indexOf(existing.status);
   const nextStatus = activeStatuses[current + 1];
   if (current < 0 || !nextStatus || req.body?.status !== nextStatus) {
